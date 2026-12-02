@@ -23,12 +23,29 @@
   <section class="hero">
     <div class="wrap">
       <h1>Server-side tables,<br>one Rust engine, <em>no lock-in</em>.</h1>
-      <p class="sub">marstable runs sorting, search, filtering, and pagination on the
-      server. Any framework, any database driver, any frontend.</p>
+      <p class="sub">Client-side table libraries ship every row to the browser.
+      Hand-written server-side processing re-implements parsing and safe SQL
+      per endpoint, per project. marstable is the missing server half: one
+      library that turns a table request into safe SQL, JSON, or HTML.</p>
       <nav>
         <a class="cta" href="demo.html">See the live demo</a>
         <a href="dokumentasi.html">Read the documentation</a>
       </nav>
+    </div>
+  </section>
+
+  <section class="demo-seksi" id="kenapa" style="padding-top:2.5rem">
+    <div class="wrap">
+      <h2 style="font-size:1.35rem;margin:0 0 0.8rem">Why marstable exists</h2>
+      <p style="margin:0 0 0.6rem">When a table outgrows the browser, the work
+      has to move to the server. That is where the real cost appears: parsing
+      table requests, building WHERE and ORDER BY safely, pagination, response
+      shaping — rewritten per endpoint, and precisely where SQL injection bugs
+      come from (a sort column pasted into a query, a filter interpolated
+      instead of bound).</p>
+      <p style="margin:0">marstable takes that job once, in Rust: identifiers
+      come from your table allowlist, values travel only as bind parameters,
+      and the output plugs into any framework's execution layer.</p>
     </div>
   </section>
 

@@ -1,11 +1,45 @@
 # marstable
 
+[![GitHub Pages](https://img.shields.io/badge/docs-muamars.github.io%2Fmarstable-2ea44f)](https://muamars.github.io/marstable/)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
+
 Framework-agnostic server-side data table engine written in Rust.
 
 marstable handles sorting, searching, filtering, and pagination on the
 server, then hands the result to your application. It is not tied to any
 framework, database driver, or frontend library: Rust runs the query
 engine, and everything else stays yours.
+
+## Why marstable?
+
+The problem marstable solves shows up the moment a data table outgrows the
+browser:
+
+- **Client-side tables stop scaling.** A front-end table library sends every
+  row to the browser, then sorts and filters there. With tens of thousands
+  of records, that means heavy payloads, slow first paint, and sorting logic
+  that cannot use a database index.
+- **Moving the work to the server creates a second problem.** Server-side
+  processing needs parsing of table requests, safe WHERE/ORDER BY
+  construction, pagination, and response shaping — hand-written per
+  endpoint, per project. This is exactly where SQL injection bugs come from:
+  a sort column pasted into a query string, a filter interpolated instead of
+  bound.
+- **Every framework rewrites the same glue.** An Axum app, a Laravel
+  controller, and an ASP.NET service all end up re-implementing the same
+  request parsing and query assembly, badly, once each.
+
+marstable fills that gap. It is the missing server half of a data table: one
+library that turns "a table request" into "safe SQL, a JSON response, or
+rendered HTML", so the application stays responsible for execution and
+authorization, and nothing else.
+
+| | Client-side tables | Server-side, hand-written | marstable |
+|---|---|---|---|
+| Sort/search/pagination logic | In the browser | Hand-written per endpoint | One library |
+| Data sent to the browser | Whole dataset | Current page | Current page |
+| Injection-safe by construction | N/A | Your responsibility | Allowlist + bind parameters |
+| Works with any backend | Yes | Yes | Yes |
 
 ## Outputs
 
