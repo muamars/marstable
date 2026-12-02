@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>marstable — server-side data tables in Rust</title>
 <meta name="description" content="Framework-agnostic server-side data table engine written in Rust. SQL builder, DataTables-compatible JSON, optional HTML renderer.">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <header class="topbar">
   <div class="wrap-lebar">
-    <a class="nama" href="/">marstable</a>
+    <a class="nama" href="./">marstable</a>
     <nav>
-      <a href="/demo">Demo</a>
-      <a href="/dokumentasi">Documentation</a>
+      <a href="demo.html">Demo</a>
+      <a href="dokumentasi.html">Documentation</a>
       <a href="https://github.com/muamars/marstable">GitHub</a>
     </nav>
   </div>
@@ -26,8 +26,8 @@
       <p class="sub">marstable runs sorting, search, filtering, and pagination on the
       server. Any framework, any database driver, any frontend.</p>
       <nav>
-        <a class="cta" href="/demo">See the live demo</a>
-        <a href="/dokumentasi">Read the documentation</a>
+        <a class="cta" href="demo.html">See the live demo</a>
+        <a href="dokumentasi.html">Read the documentation</a>
       </nav>
     </div>
   </section>
@@ -39,7 +39,7 @@
       Axum server: sorting, search, and pagination work as plain links and a
       GET form, with zero JavaScript. The same request can return JSON for
       jQuery DataTables, Vue, or React instead.</p>
-      <iframe class="iframe-demo" src="/demo/tabel" title="Live marstable table demo"></iframe>
+      <iframe class="iframe-demo" src="demo/tabel/" title="Live marstable table demo"></iframe>
     </div>
   </section>
 
@@ -75,7 +75,7 @@ let sql = build_select(&amp;table, &amp;query, &amp;["nama", "email"])?;
 // ORDER BY "Email" DESC LIMIT $3 OFFSET $4</pre>
       <p>Execute with sqlx, rusqlite, Npgsql, Dapper, or anything that can run
       parameterized SQL. The full walkthrough is in the
-      <a href="/dokumentasi">documentation</a>.</p>
+      <a href="dokumentasi.html">documentation</a>.</p>
     </div>
   </section>
 </main>
@@ -84,7 +84,7 @@ let sql = build_select(&amp;table, &amp;query, &amp;["nama", "email"])?;
   <div class="wrap">
     <span>marstable</span>
     <a href="https://github.com/muamars/marstable">Source</a>
-    <a href="/dokumentasi">Docs</a>
+    <a href="dokumentasi.html">Docs</a>
     <span>MIT OR Apache-2.0</span>
   </div>
 </footer>

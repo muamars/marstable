@@ -35,6 +35,10 @@ pub struct RenderOptions {
     /// raw `key=value` pairs already encoded.
     pub extra_query: Vec<String>,
     pub caption: Option<String>,
+    /// Emit sort headers and pager as plain indicators instead of links.
+    /// For static contexts (pre-rendered pages, email, PDF) where those
+    /// controls cannot act; keeps the markup free of dead links.
+    pub static_links: bool,
 }
 
 impl RenderOptions {
@@ -43,7 +47,13 @@ impl RenderOptions {
             base_url: base_url.to_string(),
             extra_query: Vec::new(),
             caption: None,
+            static_links: false,
         }
+    }
+
+    pub fn static_links(mut self) -> Self {
+        self.static_links = true;
+        self
     }
 }
 
@@ -111,35 +121,40 @@ pub fn render(
     html.push('>');
 
     // Search box: submits via its form, so it works without JavaScript.
-    let _ = write!(
-        html,
-        "<form class=\"marstable-search\" method=\"get\" action=\"{}\">",
-        escape_html(&options.base_url)
-    );
-    for pair in &options.extra_query {
-        if let Some((k, v)) = pair.split_once('=') {
-            let _ = write!(
-                html,
-                "<input type=\"hidden\" name=\"{}\" value=\"{}\">",
-                escape_html(k),
-                escape_html(v)
-            );
+    // In static mode there is no target to submit to: render the indicator
+    // only, without a dead form.
+    let search_open = !options.static_links;
+    if search_open {
+        let _ = write!(
+            html,
+            "<form class=\"marstable-search\" method=\"get\" action=\"{}\">",
+            escape_html(&options.base_url)
+        );
+        for pair in &options.extra_query {
+            if let Some((k, v)) = pair.split_once('=') {
+                let _ = write!(
+                    html,
+                    "<input type=\"hidden\" name=\"{}\" value=\"{}\">",
+                    escape_html(k),
+                    escape_html(v)
+                );
+            }
         }
+        let _ = write!(
+            html,
+            "<label for=\"marstable-search-input\">Cari</label> \
+             <input id=\"marstable-search-input\" type=\"search\" name=\"search\" \
+             value=\"{}\" placeholder=\"Cari data...\">",
+            escape_html(&req.search)
+        );
+        let _ = write!(html, "<input type=\"hidden\" name=\"length\" value=\"{}\">", req.length);
+        html.push_str("<button type=\"submit\">Cari</button>");
+        if !req.search.is_empty() {
+            let clear_url = build_url(options, req, None, 0);
+            let _ = write!(html, " <a href=\"{}\">Hapus pencarian</a>", escape_html(&clear_url));
+        }
+        html.push_str("</form>");
     }
-    let _ = write!(
-        html,
-        "<label for=\"marstable-search-input\">Cari</label> \
-         <input id=\"marstable-search-input\" type=\"search\" name=\"search\" \
-         value=\"{}\" placeholder=\"Cari data...\">",
-        escape_html(&req.search)
-    );
-    let _ = write!(html, "<input type=\"hidden\" name=\"length\" value=\"{}\">", req.length);
-    html.push_str("<button type=\"submit\">Cari</button>");
-    if !req.search.is_empty() {
-        let clear_url = build_url(options, req, None, 0);
-        let _ = write!(html, " <a href=\"{}\">Hapus pencarian</a>", escape_html(&clear_url));
-    }
-    html.push_str("</form>");
 
     html.push_str("<table>");
     if let Some(caption) = &options.caption {
@@ -159,7 +174,7 @@ pub fn render(
             "none"
         };
         let _ = write!(html, "<th scope=\"col\" data-column=\"{}\" aria-sort=\"{}\"", escape_html(&col.name), aria);
-        if col.sortable {
+        if col.sortable && !options.static_links {
             let url = build_url(options, req, Some(&col.name), 0);
             let _ = write!(
                 html,
@@ -234,27 +249,33 @@ pub fn render(
     };
     let _ = write!(html, "<p class=\"marstable-info\">{filtered_note}</p>");
 
-    // Pager: real links, aria-disabled when the page cannot move.
+    // Pager: real links, aria-disabled when the page cannot move. Static
+    // mode keeps only the position text; links would be dead.
     let has_prev = req.start > 0;
     let has_next = req.start + req.length < filtered;
     html.push_str("<nav class=\"marstable-pager\" aria-label=\"Navigasi halaman\">");
-    let prev_start = req.start.saturating_sub(req.length);
-    let next_start = req.start + req.length;
-    let _ = write!(
-        html,
-        "<a href=\"{}\"{}>&laquo; Sebelumnya</a>",
-        escape_html(&build_url(options, req, order_col, prev_start)),
-        if has_prev { "" } else { " aria-disabled=\"true\" data-disabled=\"true\"" }
-    );
     let page = req.start / req.length.max(1) + 1;
     let pages = if filtered == 0 { 1 } else { filtered.div_ceil(req.length.max(1)) };
+    if !options.static_links {
+        let prev_start = req.start.saturating_sub(req.length);
+        let next_start = req.start + req.length;
+        let _ = write!(
+            html,
+            "<a href=\"{}\"{}>&laquo; Sebelumnya</a>",
+            escape_html(&build_url(options, req, order_col, prev_start)),
+            if has_prev { "" } else { " aria-disabled=\"true\" data-disabled=\"true\"" }
+        );
+    }
     let _ = write!(html, "<span class=\"marstable-page\">Halaman {page} dari {pages}</span>");
-    let _ = write!(
-        html,
-        "<a href=\"{}\"{}>Selanjutnya &raquo;</a>",
-        escape_html(&build_url(options, req, order_col, next_start)),
-        if has_next { "" } else { " aria-disabled=\"true\" data-disabled=\"true\"" }
-    );
+    if !options.static_links {
+        let next_start = req.start + req.length;
+        let _ = write!(
+            html,
+            "<a href=\"{}\"{}>Selanjutnya &raquo;</a>",
+            escape_html(&build_url(options, req, order_col, next_start)),
+            if has_next { "" } else { " aria-disabled=\"true\" data-disabled=\"true\"" }
+        );
+    }
     html.push_str("</nav>");
 
     html.push_str("</div>");
@@ -308,6 +329,20 @@ mod tests {
         let html = render(&t, &req, 25, 25, &rows, &TableState::Ready, &options());
         assert!(html.contains("<td>Budi</td>"));
         assert!(html.contains("Menampilkan 1 sampai 10 dari 25 data."));
+        assert!(html.contains("Halaman 1 dari 3"));
+    }
+
+    #[test]
+    fn static_mode_emits_no_dead_links() {
+        let t = table();
+        let mut req = Request::new();
+        req.search = "budi".into();
+        req.order = Some(Order { column: "nama".into(), direction: Direction::Desc });
+        let options = RenderOptions::new("/x").static_links();
+        let html = render(&t, &req, 30, 30, &[vec!["Budi".into(), "x".into()]], &TableState::Ready, &options);
+        assert!(!html.contains("<form"));
+        assert!(!html.contains("href="));
+        assert!(html.contains("aria-sort=\"descending\""));
         assert!(html.contains("Halaman 1 dari 3"));
     }
 

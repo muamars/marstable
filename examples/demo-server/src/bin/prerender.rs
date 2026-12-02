@@ -61,7 +61,7 @@ fn main() {
     let t = tabel();
     let semua = data_contoh();
     let total = semua.len() as u64;
-    let options = marstable::RenderOptions::new("/demo/tabel");
+    let options = marstable::RenderOptions::new("./tabel/").static_links();
 
     // Keadaan 1: siap, diurutkan kode desc, halaman kedua.
     let req = request("", "kode", marstable::Direction::Desc);
@@ -104,7 +104,7 @@ fn main() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Demo tabel — marstable</title>
-<link rel="stylesheet" href="/assets/demo.css">
+<link rel="stylesheet" href="../../assets/demo.css">
 </head>
 <body>
 <main class="halaman-demo">
