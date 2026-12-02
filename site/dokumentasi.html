@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dokumentasi — marstable</title>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap-lebar">
+    <a class="nama" href="/">marstable</a>
+    <nav>
+      <a href="/demo">Demo</a>
+      <a href="/dokumentasi">Dokumentasi</a>
+      <a href="https://github.com/muamars/marstable">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap dok" style="padding-top:2.5rem">
+<h1>Dokumentasi</h1>
+<p>marstable adalah engine tabel server-side: kamu definisikan tabel, parse
+request, dan engine menghasilkan SQL berparameter, JSON kompatibel DataTables,
+atau HTML semantik. Eksekusi query dan otorisasi tetap di aplikasimu.</p>
+
+<h2 id="modul">Modul</h2>
+<table>
+<tr><th>Modul</th><th>Isi</th></tr>
+<tr><td><code>core</code></td><td>Definisi tabel, parsing request, engine in-memory</td></tr>
+<tr><td><code>sql</code></td><td>SQL builder, dialect placeholder, projection allowlist</td></tr>
+<tr><td><code>json</code></td><td>Respon DataTables (format object &amp; array)</td></tr>
+<tr><td><code>render</code></td><td>HTML semantik + state aksesibel (opsional)</td></tr>
+</table>
+
+<h2 id="instalasi">Instalasi</h2>
+<pre>cargo add marstable</pre>
+
+<h2 id="definisi">1. Definisikan tabel</h2>
+<p>Definisi adalah allowlist: request tidak bisa memperkenalkan identifier di luar daftar ini.</p>
+<pre>use marstable::{Column, Table};
+
+let table = Table::new("Pengguna", vec![
+    Column::new("nama", "Nama", "Nama"),
+    Column::new("email", "Email", "Email"),
+    Column::new("aksi", "Aksi", "").not_searchable().not_sortable(),
+])
+.quoted('"'); // PostgreSQL. Untuk MySQL/MariaDB: '`'. Tanpa quote: tidak dipanggil.</pre>
+
+<h2 id="request">2. Parse request</h2>
+<pre>use marstable::Request;
+
+// Dari query string (Axum: req.uri().query())
+let req = Request::parse_query("draw=1&amp;search=budi&amp;order_column=email&amp;order_dir=desc&amp;start=0&amp;length=10");
+
+// Dari body POST native jQuery DataTables (search[value], order[0][column], …)
+let req = marstable::parse_datatables_form(&amp;form_body, &amp;table);</pre>
+<p>Parameter tak dikenal atau rusak diabaikan, bukan error.</p>
+
+<h2 id="sql">3. Bangun SQL</h2>
+<pre>use marstable::{build_query, build_select, Dialect};
+
+let query = build_query(&amp;table, &amp;req, Dialect::DollarNumber); // PostgreSQL
+let sql = build_select(&amp;table, &amp;query, &amp;["nama", "email"])?;</pre>
+<p>Hasil untuk PostgreSQL:</p>
+<pre>SELECT "Nama", "Email" FROM "Pengguna"
+WHERE ("Nama" LIKE $1 OR "Email" LIKE $2)
+ORDER BY "Email" DESC
+LIMIT $3 OFFSET $4</pre>
+<p><code>query.params</code> = <code>["%budi%", "%budi%", "10", "0"]</code> — bind berurutan.
+Dialect <code>QuestionMark</code> menghasilkan <code>?</code> untuk MySQL/MariaDB/SQLite.
+Projection di-resolve lewat allowlist: nama tak dikenal mengembalikan
+<code>Err(UnknownColumn)</code>, bukan interpolasi.</p>
+
+<h2 id="eksekusi">4. Eksekusi dengan driver mana pun</h2>
+<p>marstable tidak menyentuh database. Jalankan tiga query di aplikasimu:
+COUNT total, COUNT terfilter, dan SELECT data. Gunakan sqlx, rusqlite,
+Npgsql, Dapper, atau adaptermu sendiri. Untuk data yang sudah di memori:</p>
+<pre>use marstable::apply_in_memory;
+let halaman = apply_in_memory(&amp;table, &amp;req, &amp;semua_baris);</pre>
+
+<h2 id="json">5a. Respon JSON (DataTables)</h2>
+<pre>use marstable::build_json_response;
+
+// format object — untuk columns: { data: "nama" }
+let json = build_json_response(&amp;table, &amp;req, total, filtered, &amp;halaman);
+// {"draw":1,"recordsTotal":1000,"recordsFiltered":25,
+//  "data":[{"nama":"Budi","email":"budi@mail.com","aksi":"-"}]}</pre>
+<p>Format array juga tersedia lewat <code>DataTablesResponse::to_json()</code>.</p>
+
+<h2 id="html">5b. Render HTML (opsional)</h2>
+<pre>use marstable::{render, RenderOptions, TableState};
+
+let html = render(&amp;table, &amp;req, total, filtered, &amp;halaman,
+    &amp;TableState::Ready, // atau Empty / NoMatch / Loading / Error
+    &amp;RenderOptions::new("/pengguna"));</pre>
+<p>Hasilnya markup semantik tanpa inline style: sort header berupa link dengan
+<code>aria-sort</code>, pager berupa link, pencarian berupa form GET — semua
+berfungsi tanpa JavaScript. Styling lewat kelas <code>marstable-*</code> dan
+atribut <code>data-*</code>. Sel selalu di-escape; marstable tidak pernah
+merender HTML dari data.</p>
+
+<h2 id="keamanan">Keamanan</h2>
+<table>
+<tr><th>Lapisan</th><th>Jaminan</th></tr>
+<tr><td>Identifier SQL</td><td>Hanya dari definisi <code>Table</code> (allowlist)</td></tr>
+<tr><td>Nilai pencarian/urut</td><td>Bind parameter, tidak pernah interpolasi</td></tr>
+<tr><td>Projection</td><td>Di-resolve lewat allowlist, error bila tak dikenal</td></tr>
+<tr><td>Output HTML</td><td>Semua teks di-escape</td></tr>
+<tr><td>Otorisasi, tenant, rate limit</td><td>Tanggung jawab aplikasimu</td></tr>
+</table>
+
+<h2 id="wire">Kontrak wire</h2>
+<table>
+<tr><th>Parameter</th><th>Isi</th></tr>
+<tr><td><code>draw</code></td><td>Penghitung echo request</td>
+<tr><td><code>search</code></td><td>Kata kunci pencarian global</td>
+<tr><td><code>order_column</code> / <code>order_dir</code></td><td>Kolom sort + arah <code>asc</code>/<code>desc</code></td>
+<tr><td><code>start</code> / <code>length</code></td><td>Offset dan ukuran halaman</td>
+</table>
+<p>Respon JSON: <code>draw</code>, <code>recordsTotal</code>, <code>recordsFiltered</code>, <code>data</code>.</p>
+</main>
+<footer><div class="wrap"><span>marstable</span><a href="https://github.com/muamars/marstable">Source</a><span>MIT OR Apache-2.0</span></div></footer>
+</body>
+</html>

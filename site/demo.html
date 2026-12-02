@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo — marstable</title>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap-lebar">
+    <a class="nama" href="/">marstable</a>
+    <nav>
+      <a href="/demo">Demo</a>
+      <a href="/dokumentasi">Dokumentasi</a>
+      <a href="https://github.com/muamars/marstable">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap" style="padding-top:2.5rem">
+  <h1>Demo langsung</h1>
+  <p>Halaman demo statis di bawah adalah output renderer marstable sungguhan
+  (tiga keadaan: siap, pencarian tanpa hasil, error). Untuk demo interaktif
+  penuh tanpa JavaScript, jalankan <code>cargo run -p demo-server</code> dari
+  repo dan buka <code>/demo/tabel</code>.</p>
+  <iframe class="iframe-demo" src="/demo/tabel/" title="Demo tabel marstable"></iframe>
+  <p>Endpoint JSON yang setara: <code>/demo/api?search=…&amp;order_column=…&amp;order_dir=asc&amp;start=0&amp;length=10</code>
+  — format object DataTables, siap dipakai jQuery DataTables atau frontend apa pun.</p>
+</main>
+<footer><div class="wrap"><span>marstable</span><span>MIT OR Apache-2.0</span></div></footer>
+</body>
+</html>

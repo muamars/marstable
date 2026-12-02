@@ -1,0 +1,128 @@
+/* marstable site — editorial terang, sesuai DESIGN.md.
+   Palet: kertas #FAF7F2, tinta #1A1815, aksen tunggal #B4441E. */
+
+:root {
+  --kertas: #FAF7F2;
+  --tinta: #1A1815;
+  --garis: #E4DED4;
+  --sekunder: #5C564C;
+  --aksen: #B4441E;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "SF Mono", Consolas, "Cascadia Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: auto; }
+
+body {
+  margin: 0;
+  background: var(--kertas);
+  color: var(--tinta);
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+a { color: var(--aksen); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 2px solid var(--aksen); outline-offset: 2px; }
+
+h1, h2, h3 { line-height: 1.2; font-weight: 600; }
+
+pre, code, .mst td { font-family: var(--mono); font-size: 0.9rem; }
+
+pre {
+  background: #F1ECE3;
+  border: 1px solid var(--garis);
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+.wrap { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
+.wrap-lebar { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem; }
+
+/* Header situs: satu baris, tanpa menu dekoratif */
+.topbar {
+  border-bottom: 1px solid var(--garis);
+  padding: 0.9rem 0;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+.topbar .wrap-lebar { display: flex; justify-content: space-between; align-items: baseline; }
+.topbar a { color: var(--tinta); text-decoration: none; margin-left: 1.25rem; }
+.topbar a:hover { color: var(--aksen); }
+.topbar .nama { font-weight: 700; margin-left: 0; }
+
+/* Hero: judul + satu kalimat + dua tautan */
+.hero { padding: 4.5rem 0 3rem; }
+.hero h1 {
+  font-size: clamp(2.1rem, 5vw, 3.2rem);
+  margin: 0 0 1rem;
+}
+.hero h1 em {
+  font-style: normal;
+  box-shadow: inset 0 -0.32em 0 0 color-mix(in srgb, var(--aksen) 26%, transparent);
+}
+.hero .sub { font-size: 1.2rem; color: var(--sekunder); max-width: 36rem; margin: 0 0 1.8rem; }
+.hero nav a, .cta {
+  font-family: var(--mono); font-size: 0.95rem;
+  margin-right: 1.5rem;
+}
+
+/* Demo hidup di tengah halaman */
+.demo-seksi { border-top: 1px solid var(--garis); padding: 3rem 0; }
+.demo-seksi h2 { font-size: 1.6rem; margin: 0 0 0.4rem; }
+.demo-seksi > p  { color: var(--sekunder); margin: 0 0 1.6rem; }
+.iframe-demo {
+  width: 100%; height: 34rem; border: 1px solid var(--garis);
+  background: #fff; display: block;
+}
+
+/* Seksib dokumen: satu kolom baca */
+.dok h2 { font-size: 1.45rem; margin: 2.6rem 0 0.6rem; }
+.dok h2 code { font-size: 1.1rem; }
+.dok table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+.dok th, .dok td { border: 1px solid var(--garis); padding: 0.5rem 0.75rem; text-align: left; }
+.dok th { background: #F1ECE3; font-family: var(--mono); font-size: 0.82rem; }
+
+/* Markup tabel marstable asli (dirender demo-server / halaman demo statis) */
+.marstable { font-family: var(--mono); font-size: 0.88rem; }
+.marstable-search { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.9rem; flex-wrap: wrap; }
+.marstable-search label { font-size: 0.82rem; color: var(--sekunder); }
+.marstable-search input[type="search"] {
+  font: inherit; padding: 0.45rem 0.7rem; min-height: 44px;
+  border: 1px solid var(--garis); background: #fff; color: var(--tinta);
+}
+.marstable-search button {
+  font: inherit; padding: 0.45rem 1.1rem; min-height: 44px;
+  border: 1px solid var(--tinta); background: var(--tinta); color: var(--kertas);
+  cursor: pointer;
+}
+.marstable-search button:hover { background: var(--aksen); border-color: var(--aksen); }
+.marstable table { width: 100%; border-collapse: collapse; background: #fff; }
+.marstable th, .marstable td { border: 1px solid var(--garis); padding: 0.5rem 0.75rem; text-align: left; }
+.marstable th { background: #F1ECE3; }
+.marstable th a { color: var(--tinta); text-decoration: none; display: inline-block; min-height: 44px; line-height: 44px; }
+.marstable th a:hover { color: var(--aksen); }
+.marstable th[aria-sort="ascending"] a::after { content: " \2191"; color: var(--aksen); }
+.marstable th[aria-sort="descending"] a::after { content: " \2193"; color: var(--aksen); }
+.marstable-info { color: var(--sekunder); font-size: 0.82rem; margin: 0.7rem 0 0.5rem; }
+.marstable-pager { display: flex; gap: 1rem; align-items: center; }
+.marstable-pager a { min-height: 44px; display: inline-flex; align-items: center; }
+.marstable-pager a[data-disabled="true"] { color: var(--garis); pointer-events: none; text-decoration: line-through; }
+.marstable-page { color: var(--sekunder); font-size: 0.82rem; }
+.marstable [data-state="empty"], .marstable [data-state="no-match"], .marstable [data-state="error"] { text-align: center; color: var(--sekunder); padding: 1.4rem 0.75rem; }
+.marstable [data-state="error"] { color: var(--aksen); }
+
+/* Footer */
+footer { border-top: 1px solid var(--garis); padding: 1.4rem 0 2rem; font-family: var(--mono); font-size: 0.82rem; color: var(--sekunder); }
+footer .wrap { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+
+@media (max-width: 640px) {
+  .hero { padding: 3rem 0 2rem; }
+  .iframe-demo { height: 38rem; }
+  .marstable th a { line-height: normal; min-height: 44px; padding: 0.6rem 0; }
+}

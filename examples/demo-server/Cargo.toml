@@ -1,0 +1,14 @@
+[package]
+name = "demo-server"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+marstable = { path = "../.." }
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+
+[[bin]]
+name = "demo-server"
+path = "src/main.rs"

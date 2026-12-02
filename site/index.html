@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>marstable — server-side data tables in Rust</title>
+<meta name="description" content="Framework-agnostic server-side data table engine written in Rust. SQL builder, DataTables-compatible JSON, optional HTML renderer.">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap-lebar">
+    <a class="nama" href="/">marstable</a>
+    <nav>
+      <a href="/demo">Demo</a>
+      <a href="/dokumentasi">Documentation</a>
+      <a href="https://github.com/muamars/marstable">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Server-side tables,<br>one Rust engine, <em>no lock-in</em>.</h1>
+      <p class="sub">marstable runs sorting, search, filtering, and pagination on the
+      server. Any framework, any database driver, any frontend.</p>
+      <nav>
+        <a class="cta" href="/demo">See the live demo</a>
+        <a href="/dokumentasi">Read the documentation</a>
+      </nav>
+    </div>
+  </section>
+
+  <section class="demo-seksi" id="demo">
+    <div class="wrap-lebar">
+      <h2>The demo is the product</h2>
+      <p>Below is a real marstable HTML renderer output served by the example
+      Axum server: sorting, search, and pagination work as plain links and a
+      GET form, with zero JavaScript. The same request can return JSON for
+      jQuery DataTables, Vue, or React instead.</p>
+      <iframe class="iframe-demo" src="/demo/tabel" title="Live marstable table demo"></iframe>
+    </div>
+  </section>
+
+  <section class="dok" id="ringkas">
+    <div class="wrap">
+      <h2>Three modules, use what you need</h2>
+      <table>
+        <tr><th>Module</th><th>What it does</th></tr>
+        <tr><td><code>core</code></td><td>Table definitions, request parsing, in-memory processing</td></tr>
+        <tr><td><code>sql</code></td><td>WHERE / ORDER BY / LIMIT OFFSET with bind parameters, per-dialect placeholders</td></tr>
+        <tr><td><code>json</code></td><td>DataTables-compatible JSON: object and array row formats</td></tr>
+        <tr><td><code>render</code></td><td>Optional semantic HTML with accessible states</td></tr>
+      </table>
+
+      <h2>Safe by construction</h2>
+      <p>Identifiers come from your <code>Table</code> allowlist, never from the
+      request. Values travel only as bind parameters. Placeholders match your
+      database: <code>?</code> for MySQL, MariaDB, and SQLite; <code>$1, $2, …</code>
+      for PostgreSQL. Unknown sort columns and projection names are dropped or
+      rejected, not interpolated.</p>
+
+      <h2>Works without JavaScript</h2>
+      <p>Sort headers are links. The pager is links. Search is a GET form.
+      The demo above does everything through normal navigation. When you want
+      a dynamic table, the same query string contract feeds
+      <code>Request::parse_query</code> from fetch, HTMX, or any frontend.</p>
+
+      <h2>Start in five lines</h2>
+      <pre>let query = build_query(&amp;table, &amp;request, Dialect::DollarNumber);
+let sql = build_select(&amp;table, &amp;query, &amp;["nama", "email"])?;
+// SELECT "Nama", "Email" FROM "Pengguna"
+// WHERE ("Nama" LIKE $1 OR "Email" LIKE $2)
+// ORDER BY "Email" DESC LIMIT $3 OFFSET $4</pre>
+      <p>Execute with sqlx, rusqlite, Npgsql, Dapper, or anything that can run
+      parameterized SQL. The full walkthrough is in the
+      <a href="/dokumentasi">documentation</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>marstable</span>
+    <a href="https://github.com/muamars/marstable">Source</a>
+    <a href="/dokumentasi">Docs</a>
+    <span>MIT OR Apache-2.0</span>
+  </div>
+</footer>
+</body>
+</html>

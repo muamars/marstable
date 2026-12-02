@@ -1,0 +1,12 @@
+[workspace]
+members = [".", "examples/demo-server"]
+resolver = "2"
+
+[package]
+name = "marstable"
+version = "0.1.0"
+edition = "2021"
+description = "Server-side data table engine: framework-agnostic SQL building, JSON responses, and HTML rendering."
+license = "MIT"
+
+[dependencies]
